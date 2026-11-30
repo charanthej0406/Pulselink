@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseLink — Real-Time Blood Bank, Emergency & Donor Network</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            crimson: {
+              50: '#FEF2F2',
+              100: '#FEE2E2',
+              500: '#EF4444',
+              600: '#DC2626',
+              700: '#B91C1C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+        <!-- Brand Logo + Live Location Status Badge -->
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-md shadow-red-600/25 shrink-0">
+              <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.418 0-8-3.358-8-7.5 0-3.37 2.813-7.31 6.72-11.204a1.8 1.8 0 012.56 0C17.187 6.19 20 10.13 20 13.5 20 17.642 16.418 21 12 21z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m-3-3h6" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">PulseLink</h1>
+                <button
+                  id="gps-status-badge"
+                  onclick="detectUniversalLocation(false)"
+                  title="Click to re-detect device location"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition max-w-full"
+                >
+                  <span id="gps-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                  <span id="gps-status-text" class="truncate">Detecting location...</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                <p class="text-xs text-slate-500 font-medium">Real-Time Blood Bank, Emergency & Donor Network</p>
+                <span class="hidden sm:inline text-slate-300">•</span>
+                <p id="header-locality-coords" class="text-[11px] font-mono text-slate-500 truncate">Locating...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Reset Button -->
+          <button onclick="openResetModal()" title="Reset App Data" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 3 Clean Navigation Tabs + Desktop Reset -->
+        <div class="flex items-center gap-2">
+          <nav class="flex-1 lg:flex-none flex items-center bg-slate-100 p-1 rounded-xl overflow-x-auto" aria-label="Main Navigation">
+            <button id="tab-emergency" onclick="switchTab('emergency')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Emergency Dispatch & Network</span>
+            </button>
+
+            <button id="tab-donor" onclick="switchTab('donor')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span>Donor Ping Inbox</span>
+              <span id="badge-donor-pings" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-red-100 text-red-700">0</span>
+            </button>
+
+            <button id="tab-bank" onclick="switchTab('bank')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span>Blood Bank Inventory</span>
+            </button>
+          </nav>
+
+          <button onclick="openResetModal()" title="Reset App Data" class="hidden lg:inline-flex items-center justify-center p-2.5 rounded-xl text-slate-500 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: EMERGENCY DISPATCH & NEARBY NETWORK (NO MAP)       -->
+    <!-- ========================================================= -->
+    <section id="view-emergency" class="space-y-6">
+
+      <!-- UNIVERSAL SMART LOCATION BAR -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <!-- Smart Search Input (City/Area/Pincode, Raw Coords, Google Maps URL) -->
+          <div class="relative flex-1">
+            <form onsubmit="handleLocationSearch(event)" class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  id="global-location-search"
+                  type="text"
+                  autocomplete="off"
+                  oninput="handleLocationInputTyping()"
+                  placeholder="Search city, area, pincode — or paste lat, lng / Google Maps URL..."
+                  class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-slate-50 focus:bg-white transition"
+                />
+              </div>
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+                Set Location
+              </button>
+            </form>
+
+            <!-- Live Autocomplete Dropdown (Photon + Nominatim Fallback) -->
+            <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden max-h-64 overflow-y-auto"></div>
+          </div>
+
+          <!-- GPS Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="detectUniversalLocation(false)" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2m10-10h-2M4 12H2m12 0a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              Detect My GPS
+            </button>
+
+            <button id="btn-live-track" onclick="toggleLiveTrack()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+              <span id="live-track-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="live-track-label">Live Track: Off</span>
+            </button>
+
+            <button id="btn-manual-coords" type="button" onclick="toggleManualCoordsDrawer()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition">
+              <span>Manual Lat/Lng</span>
+              <span id="manual-drawer-caret">▾</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Manual Lat/Lng Drawer -->
+        <div id="manual-coords-drawer" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <form onsubmit="handleManualCoordsSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4">
+              <label for="manual-lat" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Latitude (-90 to 90)</label>
+              <input id="manual-lat" type="number" step="any" min="-90" max="90" required placeholder="e.g. 12.8010" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="manual-lng" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Longitude (-180 to 180)</label>
+              <input id="manual-lng" type="number" step="any" min="-180" max="180" required placeholder="e.g. 80.1895" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div class="sm:col-span-4 flex items-center gap-2">
+              <button type="submit" class="flex-1 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+                Apply Coordinates
+              </button>
+              <button type="button" onclick="toggleManualCoordsDrawer(false)" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold transition">
+                Close
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Non-Intrusive GPS Diagnostic Banner (Shown only when browser GPS is restricted) -->
+        <div id="gps-diagnostic-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-start justify-between gap-3 text-xs text-amber-900">
+          <div class="flex items-start gap-2 min-w-0">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p id="gps-diagnostic-text" class="leading-relaxed"></p>
+          </div>
+          <button type="button" onclick="dismissGpsDiagnosticBanner()" class="text-amber-700 hover:text-amber-950 font-bold px-1 shrink-0">✕</button>
+        </div>
+
+        <!-- External Google Maps Quick-Access Strip -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 text-xs text-slate-600 min-w-0">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-50 text-red-600 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </span>
+            <span class="font-semibold text-slate-800 truncate" id="active-location-summary">Detecting active location...</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1 hidden md:inline">Open in Google Maps:</span>
+            <a id="gmaps-my-location" href="https://maps.google.com/?q=12.9716,77.5946" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">
+              My Location ↗
+            </a>
+            <a id="gmaps-search-banks" href="https://www.google.com/maps/search/blood+bank/@12.9716,77.5946,13z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition">
+              Blood Banks Nearby ↗
+            </a>
+            <a id="gmaps-search-hospitals" href="https://www.google.com/maps/search/hospital/@12.9716,77.5946,13z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+              Hospitals Nearby ↗
+            </a>
+            <a id="gmaps-search-police" href="https://www.google.com/maps/search/police+station/@12.9716,77.5946,13z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+              Police Stations Nearby ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-COLUMN EMERGENCY DISPATCH & NEARBY NETWORK -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (5 cols): Emergency Dispatch Form + Live SMS Preview + Dispatched Log -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Emergency Dispatch Form Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-red-600 px-5 py-4 text-white">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <h2 class="text-base font-bold">Emergency Blood Dispatch</h2>
+                </div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">24/7 SOS</span>
+              </div>
+              <p class="text-xs text-red-100 mt-1">Pings compatible donors within radius & prepares instant emergency SMS dispatch.</p>
+            </div>
+
+            <form id="emergency-form" onsubmit="handleEmergencySubmit(event)" class="p-5 space-y-4">
+              <div>
+                <label for="patient-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Patient / Caller Name</label>
+                <input
+                  id="patient-name"
+                  type="text"
+                  required
+                  value="Arjun Nair (Road Accident)"
+                  oninput="renderLiveSmsPreview()"
+                  placeholder="e.g., Arjun Nair — Highway Trauma"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition"
+                />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="req-blood-group" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Blood Group</label>
+                  <select id="req-blood-group" onchange="handleBloodOrRadiusChange()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-red-700 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+" selected>O+</option>
+                    <option value="O-">O-</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="req-units" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Units</label>
+                  <input id="req-units" type="number" min="1" max="10" value="2" required oninput="renderLiveSmsPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+                </div>
+
+                <div>
+                  <label for="req-urgency" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Urgency</label>
+                  <select id="req-urgency" onchange="renderLiveSmsPreview()" class="w-full px-2 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="Critical Trauma" selected>Critical Trauma</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="Standard">Standard</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Visual RBC Compatibility Pill Bar -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Compatible RBC Donor Groups</span>
+                  <span id="rbc-recipient-label" class="text-[11px] font-extrabold text-red-700">For O+ Recipient</span>
+                </div>
+                <div id="rbc-compatibility-pills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Search Radius Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="req-radius" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Search Radius</label>
+                  <span id="radius-display" class="text-sm font-extrabold text-red-600">12 km</span>
+                </div>
+                <input
+                  id="req-radius"
+                  type="range"
+                  min="2"
+                  max="25"
+                  step="1"
+                  value="12"
+                  oninput="handleRadiusSliderInput(this.value)"
+                  onchange="fetchNearbyFacilitiesForCenter(false)"
+                  class="w-full accent-red-600 cursor-pointer"
+                />
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1 font-medium">
+                  <span>2 km</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="setRadiusPreset(5)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-600 font-semibold transition">5 km</button>
+                    <button type="button" onclick="setRadiusPreset(12)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-600 font-semibold transition">12 km</button>
+                    <button type="button" onclick="setRadiusPreset(25)" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-600 font-semibold transition">25 km</button>
+                  </div>
+                  <span>25 km</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="emergency-contact" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Emergency Contact Number</label>
+                <input
+                  id="emergency-contact"
+                  type="tel"
+                  required
+                  value="+91 98400 11223"
+                  oninput="renderLiveSmsPreview()"
+                  placeholder="+91 98400 11223"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition"
+                />
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Dispatch Emergency Alert & Ping Donors
+              </button>
+            </form>
+          </div>
+
+          <!-- Live Emergency SMS Dispatch Preview Card -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-md overflow-hidden text-slate-100">
+            <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                <h3 class="text-sm font-bold text-white">Live Emergency SMS Dispatch Preview</h3>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-red-600/25 text-red-300 border border-red-500/30 text-[10px] font-extrabold uppercase">Auto-Formatted</span>
+            </div>
+
+            <div class="p-5 space-y-4">
+              <!-- Target Recipients Chips -->
+              <div class="space-y-1.5">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Targeted Dispatch Recipients:</p>
+                <div id="sms-targets-chips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              </div>
+
+              <!-- Formatted SMS Body -->
+              <div id="live-sms-body" class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-xs text-slate-200 leading-relaxed font-mono break-words"></div>
+
+              <!-- SMS Actions -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="copyCurrentSms()" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-bold transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Copy SMS
+                </button>
+                <a id="btn-open-mobile-sms" href="sms:" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  </svg>
+                  Open in Mobile SMS ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Dispatched Alerts Tracker -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Dispatched Alerts & Donor Responses</h3>
+                <p class="text-[11px] text-slate-500">Live status synced with Tab 2 (Donor Ping Inbox)</p>
+              </div>
+              <span id="dispatched-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">0 Active</span>
+            </div>
+            <div id="dispatched-alerts-list" class="p-4 space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (7 cols): Live Nearby Emergency Network (Haversine Sorted) -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- 4 Summary Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+              <p class="text-[11px] font-semibold text-slate-500 leading-tight">Compatible Blood Units</p>
+              <p id="metric-compatible-units" class="text-2xl font-extrabold text-red-600 mt-1 tabular-nums">0</p>
+              <p id="metric-compatible-sub" class="text-[10px] text-slate-400 mt-0.5">Within 12 km</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+              <p class="text-[11px] font-semibold text-slate-500 leading-tight">Matching Donors</p>
+              <p id="metric-matching-donors" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Eligible & nearby</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+              <p class="text-[11px] font-semibold text-slate-500 leading-tight">Nearest Hospital</p>
+              <p id="metric-nearest-hospital" class="text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">--</p>
+              <p id="metric-hospital-eta" class="text-[10px] text-slate-400 mt-0.5">24/7 Trauma</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+              <p class="text-[11px] font-semibold text-slate-500 leading-tight">Nearest Police</p>
+              <p id="metric-nearest-police" class="text-2xl font-extrabold text-indigo-600 mt-1 tabular-nums">--</p>
+              <p id="metric-police-eta" class="text-[10px] text-slate-400 mt-0.5">Emergency patrol</p>
+            </div>
+          </div>
+
+          <!-- Nearby Emergency Network Directory Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 space-y-3 bg-slate-50/70">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-slate-900">Live Nearby Emergency Network</h2>
+                    <span id="overpass-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Synced</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Sorted by exact Haversine distance with live Overpass API lookup & one-tap Google Maps Directions.</p>
+                </div>
+                <button onclick="fetchNearbyFacilitiesForCenter(true)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-blue-700 border border-slate-200 text-xs font-bold transition">
+                  ↻ Rescan Area
+                </button>
+              </div>
+
+              <!-- Filter Tabs -->
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist">
+                <button data-filter="all" onclick="setNetworkFilter('all')" class="network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">All</button>
+                <button data-filter="banks" onclick="setNetworkFilter('banks')" class="network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Blood Banks</button>
+                <button data-filter="hospitals" onclick="setNetworkFilter('hospitals')" class="network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Hospitals</button>
+                <button data-filter="police" onclick="setNetworkFilter('police')" class="network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Police Stations</button>
+                <button data-filter="donors" onclick="setNetworkFilter('donors')" class="network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Matching Donors</button>
+              </div>
+            </div>
+
+            <!-- Facility & Donor Cards List -->
+            <div id="nearby-network-list" class="p-4 sm:p-5 space-y-3 max-h-[820px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: DONOR PING INBOX & REGISTRATION                    -->
+    <!-- ========================================================= -->
+    <section id="view-donor" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left / Main Column: Donor Selector, Status Card & Incoming Pings -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <label for="donor-selector" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Switch Active Registered Donor (10 Pre-Loaded + Custom)</label>
+            <select id="donor-selector" onchange="handleDonorSelect(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-red-500"></select>
+          </div>
+
+          <!-- Selected Donor Profile & 90-Day Cooldown Card -->
+          <div id="donor-profile-card" class="rounded-2xl border shadow-sm overflow-hidden"></div>
+
+          <!-- Incoming Emergency Pings List -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Incoming Emergency Pings</h3>
+                <p class="text-xs text-slate-500">Matches using real RBC compatibility & Haversine radius. Completing a donation activates the 90-day medical recovery cooldown.</p>
+              </div>
+              <span id="donor-pings-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700 shrink-0">0 Pings</span>
+            </div>
+            <div id="donor-pings-list" class="p-5 space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Register New Donor Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 bg-slate-900 text-white">
+            <h3 class="text-base font-bold">Register New Donor</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Adds a live donor relative to your active location.</p>
+          </div>
+          <form id="register-donor-form" onsubmit="handleRegisterDonor(event)" class="p-5 space-y-4">
+            <div>
+              <label for="new-donor-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
+              <input id="new-donor-name" type="text" required placeholder="e.g., Meera Krishnan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="new-donor-blood" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Blood Group</label>
+                <select id="new-donor-blood" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold text-red-700 bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <option value="O-">O-</option>
+                  <option value="O+" selected>O+</option>
+                  <option value="A-">A-</option>
+                  <option value="A+">A+</option>
+                  <option value="B-">B-</option>
+                  <option value="B+">B+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="AB+">AB+</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-donor-distance" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Distance (km)</label>
+                <input id="new-donor-distance" type="number" step="0.5" min="0.5" max="20" value="2.5" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              </div>
+            </div>
+
+            <div>
+              <label for="new-donor-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number</label>
+              <input id="new-donor-phone" type="tel" required placeholder="+91 98400 55443" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+
+            <div>
+              <label for="new-donor-area" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Neighborhood / Area</label>
+              <input id="new-donor-area" type="text" placeholder="Optional (defaults to Near Active Location)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition">
+              + Add Donor to Live Network
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: BLOOD BANK INVENTORY DASHBOARD                     -->
+    <!-- ========================================================= -->
+    <section id="view-bank" class="hidden space-y-6">
+      <!-- KPI Summary Row -->
+      <div id="bank-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Legend & Title -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Blood Bank Live Inventory Control</h2>
+          <p class="text-xs text-slate-500">Adjusting unit stock across all 5 blood banks syncs immediately with Emergency Dispatch & Tab 1 cards.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Healthy (3+)</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Low (1–2)</span>
+          <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">Critical (0)</span>
+        </div>
+      </div>
+
+      <!-- 5 Blood Bank Cards Grid -->
+      <div id="blood-banks-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong class="text-slate-700">PulseLink</strong> — Real-Time Blood Bank, Emergency & Donor Network</p>
+      <p>Haversine Geospatial Matching • RBC Compatibility Engine • 90-Day Medical Cooldown Safeguard</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: RESET APP DATA ==================== -->
+  <div id="modal-reset-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="p-5">
+        <div class="w-11 h-11 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-3">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Reset PulseLink Data?</h3>
+        <p class="text-sm text-slate-500 mt-1">This will re-detect your location, rescan nearby facilities, and restore default blood bank stock and donors.</p>
+        <div class="mt-5 flex items-center justify-end gap-2">
+          <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+          <button onclick="confirmResetAppData()" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white transition">Reset & Rescan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // CONSTANTS & RBC BLOOD COMPATIBILITY MATRIX
+    // =========================================================================
+    const STORAGE_KEY = 'pulselink_clean_v5';
+    const COOLDOWN_DAYS = 90;
+    const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    // Default fallback only if GPS + all 4 IP geolocation endpoints fail
+    const FALLBACK_LOCATION = {
+      lat: 12.9716,
+      lng: 77.5946,
+      label: 'Bengaluru, Karnataka'
+    };
+
+    // Real Red Blood Cell (RBC) Compatibility: Recipient -> Compatible Donor Blood Groups
+    const RBC_COMPATIBILITY = {
+      'O-':  ['O-'],
+      'O+':  ['O-', 'O+'],
+      'A-':  ['O-', 'A-'],
+      'A+':  ['O-', 'O+', 'A-', 'A+'],
+      'B-':  ['O-', 'B-'],
+      'B+':  ['O-', 'O+', 'B-', 'B+'],
+      'AB-': ['O-', 'A-', 'B-', 'AB-'],
+      'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let state = loadState();
+    let liveTrackWatchId = null;
+    let overpassAbortController = null;
+    let searchDebounceTimer = null;
+    let reverseGeoRequestId = 0;
+
+    function createInitialState() {
+      const base = { ...FALLBACK_LOCATION };
+      return {
+        center: base,
+        locationSource: 'detecting', // detecting | gps | wifi-gps | ip | search | manual | fallback
+        locationAccuracy: null,
+        searchRadiusKm: 12,
+        selectedBloodGroup: 'O+',
+        activeTab: 'emergency',
+        networkFilter: 'all', // all | banks | hospitals | police | donors
+        selectedDonorId: 'dn-1',
+        bloodBanks: generateDefaultBloodBanks(base.lat, base.lng),
+        hospitals: generateDefaultHospitals(base.lat, base.lng),
+        policeStations: generateDefaultPoliceStations(base.lat, base.lng),
+        donors: generateDefaultDonors(base.lat, base.lng),
+        requests: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.center && Array.isArray(parsed.bloodBanks) && Array.isArray(parsed.donors)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    // =========================================================================
+    // GEOSPATIAL MATH (HAVERSINE & BEARING OFFSET) & HELPERS
+    // =========================================================================
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c * 10) / 10;
+    }
+
+    function estimateDriveMinutes(distKm) {
+      return Math.max(2, Math.round(distKm * 2.4));
+    }
+
+    function offsetLatLng(lat, lng, distanceKm, bearingDeg) {
+      const R = 6371;
+      const brng = (bearingDeg * Math.PI) / 180;
+      const lat1 = (lat * Math.PI) / 180;
+      const lon1 = (lng * Math.PI) / 180;
+      const dR = distanceKm / R;
+
+      const lat2 = Math.asin(
+        Math.sin(lat1) * Math.cos(dR) +
+        Math.cos(lat1) * Math.sin(dR) * Math.cos(brng)
+      );
+      const lon2 = lon1 + Math.atan2(
+        Math.sin(brng) * Math.sin(dR) * Math.cos(lat1),
+        Math.cos(dR) - Math.sin(lat1) * Math.sin(lat2)
+      );
+
+      return {
+        lat: Math.round(((lat2 * 180) / Math.PI) * 10000) / 10000,
+        lng: Math.round(((lon2 * 180) / Math.PI) * 10000) / 10000
+      };
+    }
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+
+    function getDonorCooldownInfo(donor) {
+      if (!donor || !donor.lastDonationDate) {
+        return { onCooldown: false, daysRemaining: 0, eligibleDateStr: null };
+      }
+      const lastDate = new Date(donor.lastDonationDate + 'T00:00:00');
+      const now = new Date();
+      const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));
+
+      if (daysSince < COOLDOWN_DAYS) {
+        const eligibleDate = new Date(lastDate);
+        eligibleDate.setDate(eligibleDate.getDate() + COOLDOWN_DAYS);
+        return {
+          onCooldown: true,
+          daysRemaining: COOLDOWN_DAYS - daysSince,
+          eligibleDateStr: eligibleDate.toLocaleDateString(undefined, {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          })
+        };
+      }
+      return { onCooldown: false, daysRemaining: 0, eligibleDateStr: null };
+    }
+
+    function getCompatibleBloodGroups(recipientGroup) {
+      return RBC_COMPATIBILITY[recipientGroup] || [recipientGroup];
+    }
+
+    // Stock Indicators: Critical = 0, Low = 1–2, Healthy = 3+
+    function getStockBadgeClasses(count) {
+      if (count <= 0) return 'bg-red-50 text-red-700 border-red-200';
+      if (count <= 2) return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    }
+
+    function getStockStatusLabel(count) {
+      if (count <= 0) return 'Critical';
+      if (count <= 2) return 'Low';
+      return 'Healthy';
+    }
+
+    function formatTimeAgo(isoString) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 60) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return `${Math.floor(diffHr / 24)}d ago`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildGoogleMapsPinUrl(lat, lng) {
+      return `https://maps.google.com/?q=${lat},${lng}`;
+    }
+
+    function buildGoogleMapsSearchUrl(query, lat, lng) {
+      return `https://www.google.com/maps/search/${encodeURIComponent(query).replace(/%20/g, '+')}/@${lat},${lng},13z`;
+    }
+
+    function buildGoogleMapsDirectionsUrl(originLat, originLng, destLat, destLng) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${originLat},${originLng}&destination=${destLat},${destLng}&travelmode=driving`;
+    }
+
+    function sanitizeTelHref(phone) {
+      if (!phone) return '';
+      return 'tel:' + phone.replace(/[^+\d]/g, '');
+    }
+
+    // =========================================================================
+    // SEED GENERATORS (5 BLOOD BANKS, HOSPITALS, POLICE, 10 DONORS)
+    // =========================================================================
+    function generateDefaultBloodBanks(lat, lng) {
+      const specs = [
+        {
+          id: 'bb-1',
+          name: 'City Red Cross 24/7 Blood Bank',
+          area: 'Central Medical District',
+          phone: '+91 44 2855 4425',
+          dist: 1.8,
+          bearing: 35,
+          inventory: { 'A+': 6, 'A-': 2, 'B+': 5, 'B-': 1, 'AB+': 3, 'AB-': 0, 'O+': 8, 'O-': 2 }
+        },
+        {
+          id: 'bb-2',
+          name: 'LifeLine Trauma Blood Centre',
+          area: 'North Ring Corridor',
+          phone: '+91 44 2496 3300',
+          dist: 3.4,
+          bearing: 120,
+          inventory: { 'A+': 4, 'A-': 1, 'B+': 7, 'B-': 2, 'AB+': 2, 'AB-': 1, 'O+': 5, 'O-': 3 }
+        },
+        {
+          id: 'bb-3',
+          name: 'Metro Medical College Blood Bank',
+          area: 'University Health Campus',
+          phone: '+91 44 2741 9000',
+          dist: 5.2,
+          bearing: 215,
+          inventory: { 'A+': 9, 'A-': 0, 'B+': 4, 'B-': 3, 'AB+': 4, 'AB-': 2, 'O+': 6, 'O-': 1 }
+        },
+        {
+          id: 'bb-4',
+          name: 'Apex Voluntary Blood & Component Bank',
+          area: 'East Highway Junction',
+          phone: '+91 44 2250 1818',
+          dist: 7.6,
+          bearing: 295,
+          inventory: { 'A+': 2, 'A-': 3, 'B+': 1, 'B-': 0, 'AB+': 5, 'AB-': 1, 'O+': 4, 'O-': 4 }
+        },
+        {
+          id: 'bb-5',
+          name: 'District Government General Blood Bank',
+          area: 'Civic Hospital Road',
+          phone: '+91 44 2530 5000',
+          dist: 9.4,
+          bearing: 165,
+          inventory: { 'A+': 5, 'A-': 2, 'B+': 6, 'B-': 2, 'AB+': 1, 'AB-': 0, 'O+': 10, 'O-': 3 }
+        }
+      ];
+
+      return specs.map((s) => {
+        const pos = offsetLatLng(lat, lng, s.dist, s.bearing);
+        return {
+          id: s.id,
+          name: s.name,
+          area: s.area,
+          phone: s.phone,
+          lat: pos.lat,
+          lng: pos.lng,
+          offsetDist: s.dist,
+          offsetBearing: s.bearing,
+          isLiveOsm: false,
+          inventory: { ...s.inventory }
+        };
+      });
+    }
+
+    function generateDefaultHospitals(lat, lng) {
+      const specs = [
+        { id: 'hs-1', name: 'Apollo Emergency & Trauma Hospital', area: 'Main Arterial Road', phone: '1066', dist: 1.5, bearing: 70 },
+        { id: 'hs-2', name: 'Government Multi-Speciality Hospital', area: 'Central Avenue', phone: '108', dist: 3.1, bearing: 185 },
+        { id: 'hs-3', name: 'St. Jude 24/7 Critical Care Center', area: 'West Bypass Sector', phone: '+91 44 2448 2200', dist: 5.8, bearing: 260 },
+        { id: 'hs-4', name: 'Surya Accident & Ortho Trauma Care', area: 'Highway Toll Plaza', phone: '+91 44 2747 1100', dist: 8.2, bearing: 335 }
+      ];
+
+      return specs.map((s) => {
+        const pos = offsetLatLng(lat, lng, s.dist, s.bearing);
+        return {
+          id: s.id,
+          name: s.name,
+          area: s.area,
+          phone: s.phone,
+          lat: pos.lat,
+          lng: pos.lng,
+          isLiveOsm: false
+        };
+      });
+    }
+
+    function generateDefaultPoliceStations(lat, lng) {
+      const specs = [
+        { id: 'ps-1', name: 'Central Traffic & Highway Patrol Station', area: 'Main Junction', phone: '100', dist: 1.2, bearing: 310 },
+        { id: 'ps-2', name: 'Sector-4 Law & Order Police Station', area: 'Civic Circle', phone: '112', dist: 3.8, bearing: 95 },
+        { id: 'ps-3', name: 'East Corridor Emergency Police Outpost', area: 'Ring Road Gate', phone: '112', dist: 6.7, bearing: 225 }
+      ];
+
+      return specs.map((s) => {
+        const pos = offsetLatLng(lat, lng, s.dist, s.bearing);
+        return {
+          id: s.id,
+          name: s.name,
+          area: s.area,
+          phone: s.phone,
+          lat: pos.lat,
+          lng: pos.lng,
+          isLiveOsm: false
+        };
+      });
+    }
+
+    function generateDefaultDonors(lat, lng) {
+      const specs = [
+        { id: 'dn-1',  name: 'Karthik Subramanian', bloodGroup: 'O+',  phone: '+91 98401 22101', area: 'Sector 1',   dist: 1.4, bearing: 25,  lastDonationDate: null,           totalDonations: 4 },
+        { id: 'dn-2',  name: 'Priya Venkatesh',     bloodGroup: 'O-',  phone: '+91 98402 33412', area: 'Lakeview',   dist: 2.3, bearing: 85,  lastDonationDate: null,           totalDonations: 6 },
+        { id: 'dn-3',  name: 'Rohan Deshmukh',      bloodGroup: 'A+',  phone: '+91 98403 44523', area: 'Tech Park',  dist: 3.1, bearing: 140, lastDonationDate: daysAgoISO(120), totalDonations: 3 },
+        { id: 'dn-4',  name: 'Ananya Sharma',       bloodGroup: 'B+',  phone: '+91 98404 55634', area: 'Green Enclave', dist: 2.9, bearing: 195, lastDonationDate: null,        totalDonations: 2 },
+        { id: 'dn-5',  name: 'Vikramaditya Rao',    bloodGroup: 'O+',  phone: '+91 98405 66745', area: 'Ring Road',  dist: 1.9, bearing: 250, lastDonationDate: daysAgoISO(18),  totalDonations: 5 }, // Active 90-day cooldown!
+        { id: 'dn-6',  name: 'Divya Menon',         bloodGroup: 'AB+', phone: '+91 98406 77856', area: 'Hill View',  dist: 4.4, bearing: 300, lastDonationDate: null,           totalDonations: 1 },
+        { id: 'dn-7',  name: 'Siddharth Verma',     bloodGroup: 'A-',  phone: '+91 98407 88967', area: 'Metro Gate', dist: 5.1, bearing: 15,  lastDonationDate: null,           totalDonations: 4 },
+        { id: 'dn-8',  name: 'Neha Kulkarni',       bloodGroup: 'B-',  phone: '+91 98408 99078', area: 'Old Town',   dist: 6.3, bearing: 115, lastDonationDate: daysAgoISO(42),  totalDonations: 3 }, // Active 90-day cooldown!
+        { id: 'dn-9',  name: 'Arvind Krishnan',     bloodGroup: 'O-',  phone: '+91 98409 10189', area: 'East Plaza', dist: 7.8, bearing: 210, lastDonationDate: null,           totalDonations: 7 },
+        { id: 'dn-10', name: 'Sneha Chatterjee',    bloodGroup: 'AB-', phone: '+91 98410 21290', area: 'South Hub',  dist: 9.2, bearing: 330, lastDonationDate: null,           totalDonations: 2 }
+      ];
+
+      return specs.map((s) => {
+        const pos = offsetLatLng(lat, lng, s.dist, s.bearing);
+        return {
+          ...s,
+          lat: pos.lat,
+          lng: pos.lng,
+          offsetDist: s.dist,
+          offsetBearing: s.bearing
+        };
+      });
+    }
+
+    // Re-anchors existing Blood Banks (keeping live stock) & Donors (keeping cooldowns & custom donors) around new location
+    function repositionNetworkAroundCenter(lat, lng) {
+      state.bloodBanks.forEach((b, idx) => {
+        const dist = b.offsetDist || (1.8 + idx * 1.9);
+        const bearing = b.offsetBearing != null ? b.offsetBearing : ((idx * 72 + 30) % 360);
+        const pos = offsetLatLng(lat, lng, dist, bearing);
+        b.lat = pos.lat;
+        b.lng = pos.lng;
+      });
+
+      state.donors.forEach((d, idx) => {
+        const dist = d.offsetDist || (1.5 + (idx % 8) * 1.1);
+        const bearing = d.offsetBearing != null ? d.offsetBearing : ((idx * 37 + 20) % 360);
+        const pos = offsetLatLng(lat, lng, dist, bearing);
+        d.lat = pos.lat;
+        d.lng = pos.lng;
+      });
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM (NO alert() OR confirm())
+    // =========================================================================
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now() + Math.random().toString(36).slice(2, 6);
+
+      const palette = {
+        success:   { bg: 'bg-emerald-600', border: 'border-emerald-700', icon: 'M5 13l4 4L19 7' },
+        emergency: { bg: 'bg-red-600',     border: 'border-red-700',     icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+        warning:   { bg: 'bg-amber-600',   border: 'border-amber-700',   icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
+        info:      { bg: 'bg-slate-800',   border: 'border-slate-900',   icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' }
+      }[type] || { bg: 'bg-slate-800', border: 'border-slate-900', icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' };
+
+      const toast = document.createElement('div');
+      toast.id = id;
+      toast.className = `pointer-events-auto ${palette.bg} text-white rounded-xl shadow-lg border ${palette.border} px-4 py-3 flex items-start gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="${palette.icon}" />
+        </svg>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold leading-snug">${escapeHtml(title)}</p>
+          <p class="text-[11px] text-white/90 mt-0.5 leading-snug">${escapeHtml(message)}</p>
+        </div>
+        <button onclick="dismissToast('${id}')" class="text-white/70 hover:text-white p-0.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => dismissToast(id), 4600);
+    }
+
+    function dismissToast(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => el.remove(), 250);
+    }
+
+    // =========================================================================
+    // MULTI-STAGE WATERFALL LOCATION ENGINE + REVERSE GEOCODING
+    // =========================================================================
+    async function fetchWithTimeout(url, timeoutMs = 5000, options = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function showGpsDiagnosticBanner(reason) {
+      const banner = document.getElementById('gps-diagnostic-banner');
+      const textEl = document.getElementById('gps-diagnostic-text');
+      if (!banner || !textEl) return;
+      textEl.innerHTML = `<strong>${escapeHtml(reason)}:</strong> Using automatic IP location fallback. You can also search any city/pincode, paste a Google Maps URL, or enter <strong>Manual Lat/Lng</strong> above.`;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissGpsDiagnosticBanner() {
+      const banner = document.getElementById('gps-diagnostic-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    async function reverseGeocodeLocation(lat, lng) {
+      const reqId = ++reverseGeoRequestId;
+
+      // Primary: BigDataCloud Free Client Reverse Geocoding API
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`,
+          5000
+        );
+        if (res.ok) {
+          const d = await res.json();
+          const parts = [d.locality, d.city, d.principalSubdivision].filter(
+            (v, idx, arr) => v && arr.indexOf(v) === idx
+          );
+          if (parts.length > 0 && reqId === reverseGeoRequestId) {
+            return parts.slice(0, 2).join(', ');
+          }
+        }
+      } catch (_) {}
+
+      // Fallback: OpenStreetMap Nominatim Reverse API
+      try {
+        const res = await fetchWithTimeout(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=14`,
+          5000,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (res.ok) {
+          const d = await res.json();
+          const a = d.address || {};
+          const parts = [
+            a.suburb || a.neighbourhood || a.village || a.town || a.road,
+            a.city || a.county || a.state_district || a.state
+          ].filter((v, idx, arr) => v && arr.indexOf(v) === idx);
+          if (parts.length > 0 && reqId === reverseGeoRequestId) {
+            return parts.slice(0, 2).join(', ');
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    function getPositionPromise(options) {
+      return new Promise((resolve, reject) => {
+        try {
+          navigator.geolocation.getCurrentPosition(resolve, reject, options);
+        } catch (syncErr) {
+          reject(syncErr);
+        }
+      });
+    }
+
+    // Stage 3: Cascade across 4 HTTPS IP Geolocation Providers
+    async function cascadeIpGeolocation() {
+      const providers = [
+        {
+          name: 'ipwho.is',
+          url: 'https://ipwho.is/',
+          parse: (d) =>
+            d && d.success !== false && d.latitude != null && d.longitude != null
+              ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude), label: [d.city, d.region].filter(Boolean).join(', ') || d.country || 'IP Location' }
+              : null
+        },
+        {
+          name: 'GeoJS',
+          url: 'https://get.geojs.io/v1/ip/geo.json',
+          parse: (d) =>
+            d && d.latitude != null && d.longitude != null
+              ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude), label: [d.city, d.region].filter(Boolean).join(', ') || d.country || 'IP Location' }
+              : null
+        },
+        {
+          name: 'FreeIPAPI',
+          url: 'https://freeipapi.com/api/json',
+          parse: (d) =>
+            d && d.latitude != null && d.longitude != null
+              ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude), label: [d.cityName, d.regionName].filter(Boolean).join(', ') || d.countryName || 'IP Location' }
+              : null
+        },
+        {
+          name: 'ipapi.co',
+          url: 'https://ipapi.co/json/',
+          parse: (d) =>
+            d && !d.error && d.latitude != null && d.longitude != null
+              ? { lat: parseFloat(d.latitude), lng: parseFloat(d.longitude), label: [d.city, d.region].filter(Boolean).join(', ') || d.country_name || 'IP Location' }
+              : null
+        }
+      ];
+
+      for (const provider of providers) {
+        try {
+          const res = await fetchWithTimeout(provider.url, 4500);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const parsed = provider.parse(data);
+          if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lng)) {
+            return { ...parsed, provider: provider.name };
+          }
+        } catch (err) {
+          console.warn(`IP provider ${provider.name} failed:`, err.message);
+        }
+      }
+      return null;
+    }
+
+    async function detectUniversalLocation(isAutoStartup = false) {
+      updateLocationStatusUI('detecting');
+      if (!isAutoStartup) {
+        showToast('Locating Device...', 'Running GPS → Wi-Fi GPS → IP cascade...', 'info');
+      }
+
+      let gpsDiagnosticReason = null;
+      const inIframe = window.self !== window.top;
+
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        gpsDiagnosticReason = 'Non-HTTPS page detected (GPS requires HTTPS or localhost)';
+      } else if (!navigator.geolocation) {
+        gpsDiagnosticReason = 'Browser does not support Geolocation API';
+      }
+
+      // STAGE 1: High-Accuracy GPS (6s timeout)
+      if (navigator.geolocation && !gpsDiagnosticReason) {
+        try {
+          const pos = await getPositionPromise({ enableHighAccuracy: true, timeout: 6000, maximumAge: 0 });
+          const acc = Math.round(pos.coords.accuracy || 0);
+          dismissGpsDiagnosticBanner();
+          await setActiveLocation(pos.coords.latitude, pos.coords.longitude, 'My Live GPS', 'gps', acc, true);
+          if (!isAutoStartup) showToast('Live GPS Locked', `Device location acquired (±${acc}m).`, 'success');
+          return;
+        } catch (err1) {
+          const code = err1 && typeof err1.code === 'number' ? err1.code : 0;
+          const msg = String(err1 && err1.message ? err1.message : '');
+
+          // STAGE 2: Fast Wi-Fi/Network GPS (8s timeout) if Stage 1 failed/timed out
+          if (code === 2 || code === 3) {
+            try {
+              const pos2 = await getPositionPromise({ enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
+              const acc = Math.round(pos2.coords.accuracy || 0);
+              dismissGpsDiagnosticBanner();
+              await setActiveLocation(pos2.coords.latitude, pos2.coords.longitude, 'Wi-Fi Location', 'wifi-gps', acc, true);
+              if (!isAutoStartup) showToast('Wi-Fi GPS Locked', `Network location acquired (±${acc}m).`, 'success');
+              return;
+            } catch (_) {
+              gpsDiagnosticReason = 'Device GPS/Wi-Fi location timed out';
+            }
+          } else if (/permissions policy|not allowed|blocked/i.test(msg) || (inIframe && code === 1)) {
+            gpsDiagnosticReason = 'GPS restricted by preview iframe policy';
+          } else if (code === 1) {
+            gpsDiagnosticReason = 'Location permission denied';
+          } else {
+            gpsDiagnosticReason = 'Browser GPS unavailable';
+          }
+        }
+      }
+
+      // STAGE 3: 4-Provider HTTPS IP Geolocation Cascade
+      if (gpsDiagnosticReason) showGpsDiagnosticBanner(gpsDiagnosticReason);
+
+      const ipResult = await cascadeIpGeolocation();
+      if (ipResult) {
+        await setActiveLocation(ipResult.lat, ipResult.lng, ipResult.label, 'ip', null, true);
+        if (!isAutoStartup) showToast('IP Location Detected', `Centered on ${ipResult.label} via ${ipResult.provider}.`, 'info');
+        return;
+      }
+
+      await setActiveLocation(FALLBACK_LOCATION.lat, FALLBACK_LOCATION.lng, FALLBACK_LOCATION.label, 'fallback', null, false);
+      if (!isAutoStartup) showToast('Fallback Location Active', 'Use search or Manual Lat/Lng to set your exact city.', 'warning');
+    }
+
+    async function setActiveLocation(lat, lng, label, source, accuracyMeters = null, shouldReverseGeocode = true) {
+      const rLat = Math.round(lat * 10000) / 10000;
+      const rLng = Math.round(lng * 10000) / 10000;
+
+      state.center = { lat: rLat, lng: rLng, label };
+      state.locationSource = source;
+      state.locationAccuracy = accuracyMeters;
+      repositionNetworkAroundCenter(rLat, rLng);
+      saveState();
+      renderAllViews();
+
+      // Automatic non-blocking Reverse Geocoding
+      if (shouldReverseGeocode) {
+        reverseGeocodeLocation(rLat, rLng).then((resolvedName) => {
+          if (resolvedName && state.center.lat === rLat && state.center.lng === rLng) {
+            state.center.label = resolvedName;
+            saveState();
+            updateLocationStatusUI();
+            renderLiveSmsPreview();
+          }
+        });
+      }
+
+      await fetchNearbyFacilitiesForCenter(false);
+    }
+
+    function toggleLiveTrack() {
+      const btn = document.getElementById('btn-live-track');
+      const dot = document.getElementById('live-track-dot');
+      const label = document.getElementById('live-track-label');
+
+      if (liveTrackWatchId !== null) {
+        navigator.geolocation.clearWatch(liveTrackWatchId);
+        liveTrackWatchId = null;
+        btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Live Track: Off';
+        showToast('Live Tracking Stopped', 'Continuous GPS updates paused.', 'info');
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        showGpsDiagnosticBanner('Live GPS tracking is unsupported on this browser');
+        showToast('GPS Unavailable', 'Browser geolocation is not available.', 'warning');
+        return;
+      }
+
+      btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition';
+      dot.className = 'w-2 h-2 rounded-full bg-white animate-pulse';
+      label.textContent = 'Live Track: ON';
+
+      try {
+        liveTrackWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const lat = Math.round(pos.coords.latitude * 10000) / 10000;
+            const lng = Math.round(pos.coords.longitude * 10000) / 10000;
+            const acc = Math.round(pos.coords.accuracy || 0);
+            const movedKm = haversineKm(state.center.lat, state.center.lng, lat, lng);
+
+            state.center.lat = lat;
+            state.center.lng = lng;
+            state.locationSource = 'gps';
+            state.locationAccuracy = acc;
+            if (movedKm >= 0.3) {
+              repositionNetworkAroundCenter(lat, lng);
+              reverseGeocodeLocation(lat, lng).then((name) => {
+                if (name) {
+                  state.center.label = name;
+                  saveState();
+                  updateLocationStatusUI();
+                  renderLiveSmsPreview();
+                }
+              });
+              fetchNearbyFacilitiesForCenter(false);
+            }
+            saveState();
+            renderAllViews();
+          },
+          (err) => {
+            if (liveTrackWatchId !== null) {
+              navigator.geolocation.clearWatch(liveTrackWatchId);
+              liveTrackWatchId = null;
+            }
+            btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+            dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+            label.textContent = 'Live Track: Off';
+            showGpsDiagnosticBanner('Live GPS tracking unavailable here');
+            showToast('Live Track Stopped', err?.message || 'Unable to stream live GPS.', 'warning');
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
+        showToast('Live Track Active', 'Distances & emergency links will update as you move.', 'success');
+      } catch (_) {
+        liveTrackWatchId = null;
+        btn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Live Track: Off';
+        showGpsDiagnosticBanner('Live GPS blocked by iframe policy');
+      }
+    }
+
+    function updateLocationStatusUI(overrideMode = null) {
+      const badge = document.getElementById('gps-status-badge');
+      const dot = document.getElementById('gps-status-dot');
+      const text = document.getElementById('gps-status-text');
+      const headerCoords = document.getElementById('header-locality-coords');
+      const summaryEl = document.getElementById('active-location-summary');
+
+      const mode = overrideMode || state.locationSource;
+      const accStr = state.locationAccuracy ? ` (±${state.locationAccuracy}m)` : '';
+
+      const styles = {
+        detecting: { cls: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500 animate-pulse', label: 'Detecting location...' },
+        gps:       { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500 animate-pulse', label: `Live GPS${accStr}` },
+        'wifi-gps':{ cls: 'bg-teal-50 text-teal-800 border-teal-200', dot: 'bg-teal-500', label: `Wi-Fi GPS${accStr}` },
+        ip:        { cls: 'bg-sky-50 text-sky-800 border-sky-200', dot: 'bg-sky-500', label: 'IP Location' },
+        search:    { cls: 'bg-indigo-50 text-indigo-800 border-indigo-200', dot: 'bg-indigo-500', label: 'Manual Search' },
+        manual:    { cls: 'bg-purple-50 text-purple-800 border-purple-200', dot: 'bg-purple-500', label: 'Manual Coords' },
+        fallback:  { cls: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500', label: 'Fallback Location' }
+      }[mode] || { cls: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500', label: 'Set Location' };
+
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition max-w-full ${styles.cls}`;
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${styles.dot}`;
+      text.textContent = styles.label;
+
+      const { lat, lng, label } = state.center;
+      headerCoords.textContent = `${label} (${lat}, ${lng})`;
+      summaryEl.textContent = `${label} • ${lat}, ${lng}`;
+
+      // Sync External Google Maps Quick-Access Strip
+      document.getElementById('gmaps-my-location').href = buildGoogleMapsPinUrl(lat, lng);
+      document.getElementById('gmaps-search-banks').href = buildGoogleMapsSearchUrl('blood bank', lat, lng);
+      document.getElementById('gmaps-search-hospitals').href = buildGoogleMapsSearchUrl('hospital', lat, lng);
+      document.getElementById('gmaps-search-police').href = buildGoogleMapsSearchUrl('police station', lat, lng);
+    }
+
+    // =========================================================================
+    // SMART LOCATION SEARCH (PHOTON + NOMINATIM, RAW COORDS, GOOGLE MAPS URLS)
+    // =========================================================================
+    function parseDirectCoordinatesOrUrl(rawInput) {
+      const text = rawInput.trim();
+      const valid = (lat, lng) => !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+
+      // Raw lat, lng
+      const rawMatch = text.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (rawMatch) {
+        const lat = parseFloat(rawMatch[1]);
+        const lng = parseFloat(rawMatch[2]);
+        if (valid(lat, lng)) return { lat, lng, type: 'Coordinates' };
+      }
+
+      // Google Maps URL patterns (@lat,lng | q=lat,lng | ll=lat,lng | !3dLAT!4dLNG)
+      const patterns = [
+        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /[?&](?:q|ll|query|destination|center)=(-?\d+\.\d+)[,%2C]+(-?\d+\.\d+)/i,
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/
+      ];
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (valid(lat, lng)) return { lat, lng, type: 'Google Maps URL' };
+        }
+      }
+      return null;
+    }
+
+    function toggleManualCoordsDrawer(forceState = null) {
+      const drawer = document.getElementById('manual-coords-drawer');
+      const caret = document.getElementById('manual-drawer-caret');
+      const show = forceState !== null ? forceState : drawer.classList.contains('hidden');
+      if (show) {
+        document.getElementById('manual-lat').value = state.center.lat;
+        document.getElementById('manual-lng').value = state.center.lng;
+        drawer.classList.remove('hidden');
+        caret.textContent = '▴';
+      } else {
+        drawer.classList.add('hidden');
+        caret.textContent = '▾';
+      }
+    }
+
+    async function handleManualCoordsSubmit(event) {
+      event.preventDefault();
+      const lat = parseFloat(document.getElementById('manual-lat').value);
+      const lng = parseFloat(document.getElementById('manual-lng').value);
+      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        showToast('Invalid Coordinates', 'Latitude must be -90 to 90 and Longitude -180 to 180.', 'warning');
+        return;
+      }
+      toggleManualCoordsDrawer(false);
+      await setActiveLocation(lat, lng, `${lat.toFixed(4)}, ${lng.toFixed(4)}`, 'manual', null, true);
+      showToast('Manual Coordinates Applied', `Scanning facilities around ${lat.toFixed(4)}, ${lng.toFixed(4)}.`, 'success');
+    }
+
+    function handleLocationInputTyping() {
+      const val = document.getElementById('global-location-search').value.trim();
+      const dropdown = document.getElementById('search-results-dropdown');
+      clearTimeout(searchDebounceTimer);
+
+      if (val.length < 3 || parseDirectCoordinatesOrUrl(val)) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+      searchDebounceTimer = setTimeout(() => runPlaceSearchQuery(val, true), 400);
+    }
+
+    async function handleLocationSearch(event) {
+      event.preventDefault();
+      clearTimeout(searchDebounceTimer);
+      const query = document.getElementById('global-location-search').value.trim();
+      const dropdown = document.getElementById('search-results-dropdown');
+      if (!query) return;
+
+      const direct = parseDirectCoordinatesOrUrl(query);
+      if (direct) {
+        dropdown.classList.add('hidden');
+        await setActiveLocation(direct.lat, direct.lng, `${direct.lat.toFixed(4)}, ${direct.lng.toFixed(4)}`, 'manual', null, true);
+        showToast(`${direct.type} Applied`, `Location updated to ${direct.lat.toFixed(4)}, ${direct.lng.toFixed(4)}.`, 'success');
+        return;
+      }
+
+      await runPlaceSearchQuery(query, false);
+    }
+
+    async function runPlaceSearchQuery(query, isAutocomplete = false) {
+      const dropdown = document.getElementById('search-results-dropdown');
+      if (!isAutocomplete) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">Searching "${escapeHtml(query)}"...</div>`;
+        dropdown.classList.remove('hidden');
+      }
+
+      let results = [];
+
+      // Primary: Photon API
+      try {
+        const res = await fetchWithTimeout(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6`, 4500);
+        if (res.ok) {
+          const data = await res.json();
+          results = (data.features || []).map((f) => {
+            const [lng, lat] = f.geometry.coordinates;
+            const p = f.properties || {};
+            const title = p.name || p.city || p.street || p.postcode || 'Location';
+            const sub = [p.city, p.state, p.postcode, p.country].filter((x) => x && x !== title).join(', ');
+            return { lat, lng, title, sub, fullLabel: sub ? `${title}, ${sub}` : title };
+          });
+        }
+      } catch (_) {}
+
+      // Fallback: Nominatim API
+      if (results.length === 0) {
+        try {
+          const res = await fetchWithTimeout(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(query)}`,
+            5500,
+            { headers: { Accept: 'application/json' } }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            results = (Array.isArray(data) ? data : []).map((item) => {
+              const parts = (item.display_name || '').split(',').map((s) => s.trim());
+              const title = parts[0] || query;
+              const sub = parts.slice(1, 4).join(', ');
+              return { lat: parseFloat(item.lat), lng: parseFloat(item.lon), title, sub, fullLabel: sub ? `${title}, ${sub}` : title };
+            }).filter((r) => !isNaN(r.lat) && !isNaN(r.lng));
+          }
+        } catch (_) {}
+      }
+
+      if (results.length === 0) {
+        if (!isAutocomplete) {
+          dropdown.innerHTML = `<div class="p-3 text-xs text-slate-500">No matches found. Try a pincode, city name, Google Maps URL, or Manual Lat/Lng.</div>`;
+          dropdown.classList.remove('hidden');
+        }
+        return;
+      }
+
+      dropdown.innerHTML = results.map((r) => `
+        <button type="button" onclick="selectSearchedLocation(${r.lat}, ${r.lng}, '${escapeHtml(r.fullLabel).replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-b-0 flex items-start gap-2.5 transition">
+          <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          </svg>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(r.title)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(r.sub || `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`)}</p>
+          </div>
+        </button>
+      `).join('');
+      dropdown.classList.remove('hidden');
+    }
+
+    async function selectSearchedLocation(lat, lng, label) {
+      document.getElementById('search-results-dropdown').classList.add('hidden');
+      document.getElementById('global-location-search').value = label;
+      await setActiveLocation(lat, lng, label, 'search', null, false);
+      showToast('Location Updated', `Scanning nearby emergency network around ${label}.`, 'success');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('search-results-dropdown');
+      const input = document.getElementById('global-location-search');
+      if (dropdown && !dropdown.contains(e.target) && e.target !== input) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // =========================================================================
+    // LIVE OVERPASS API FACILITY LOOKUP + GRACEFUL LOCAL SUPPLEMENTATION
+    // =========================================================================
+    async function fetchNearbyFacilitiesForCenter(showToastOnDone = false) {
+      const pill = document.getElementById('overpass-status-pill');
+      if (pill) {
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800';
+        pill.textContent = 'Scanning OSM...';
+      }
+
+      if (overpassAbortController) overpassAbortController.abort();
+      overpassAbortController = new AbortController();
+
+      const { lat, lng } = state.center;
+      const radiusMeters = Math.min(state.searchRadiusKm * 1000, 15000);
+
+      // Start with fresh local fallback hospitals & police anchored to current coordinates
+      const fallbackHosp = generateDefaultHospitals(lat, lng);
+      const fallbackPolice = generateDefaultPoliceStations(lat, lng);
+
+      const query = `
+        [out:json][timeout:10];
+        (
+          node["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
+          way["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
+          node["amenity"="police"](around:${radiusMeters},${lat},${lng});
+          way["amenity"="police"](around:${radiusMeters},${lat},${lng});
+          node["healthcare"="blood_bank"](around:${radiusMeters},${lat},${lng});
+        );
+        out center 35;
+      `;
+
+      try {
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          body: 'data=' + encodeURIComponent(query),
+          signal: overpassAbortController.signal
+        });
+
+        if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+        const data = await res.json();
+        const elements = Array.isArray(data.elements) ? data.elements : [];
+
+        const liveHospitals = [];
+        const livePolice = [];
+        const seenNames = new Set();
+
+        elements.forEach((el) => {
+          const elLat = el.lat ?? el.center?.lat;
+          const elLng = el.lon ?? el.center?.lon;
+          const tags = el.tags || {};
+          const name = (tags.name || '').trim();
+          if (!elLat || !elLng || !name || seenNames.has(name.toLowerCase())) return;
+          seenNames.add(name.toLowerCase());
+
+          const area = tags['addr:suburb'] || tags['addr:city'] || tags['addr:street'] || 'Nearby Area';
+          const phone = tags.phone || tags['contact:phone'] || '';
+
+          if (tags.amenity === 'hospital') {
+            liveHospitals.push({
+              id: `osm-h-${el.id}`,
+              name,
+              area,
+              phone: phone || '108',
+              lat: Math.round(elLat * 10000) / 10000,
+              lng: Math.round(elLng * 10000) / 10000,
+              isLiveOsm: true
+            });
+          } else if (tags.amenity === 'police') {
+            livePolice.push({
+              id: `osm-p-${el.id}`,
+              name,
+              area,
+              phone: phone || '100',
+              lat: Math.round(elLat * 10000) / 10000,
+              lng: Math.round(elLng * 10000) / 10000,
+              isLiveOsm: true
+            });
+          }
+        });
+
+        // Merge live OSM results first, supplemented with local fallback so lists are never empty
+        state.hospitals = liveHospitals.length >= 2
+          ? liveHospitals.slice(0, 8)
+          : [...liveHospitals, ...fallbackHosp].slice(0, 6);
+
+        state.policeStations = livePolice.length >= 2
+          ? livePolice.slice(0, 6)
+          : [...livePolice, ...fallbackPolice].slice(0, 5);
+
+        saveState();
+        renderAllViews();
+
+        if (pill) {
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+          pill.textContent = liveHospitals.length + livePolice.length > 0 ? 'Live OSM Synced' : 'Local Network Ready';
+        }
+        if (showToastOnDone) {
+          showToast('Area Rescanned', `Found ${state.hospitals.length} hospitals, ${state.bloodBanks.length} blood banks & ${state.policeStations.length} police stations.`, 'success');
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        state.hospitals = fallbackHosp;
+        state.policeStations = fallbackPolice;
+        saveState();
+        renderAllViews();
+
+        if (pill) {
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700';
+          pill.textContent = 'Local Network Ready';
+        }
+        if (showToastOnDone) {
+          showToast('Local Network Loaded', 'Live Overpass timed out; showing local emergency facilities around your coordinates.', 'info');
+        }
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: EMERGENCY FORM, RBC COMPATIBILITY, LIVE SMS PREVIEW & NETWORK LIST
+    // =========================================================================
+    function handleBloodOrRadiusChange() {
+      state.selectedBloodGroup = document.getElementById('req-blood-group').value;
+      saveState();
+      renderAllViews();
+    }
+
+    function handleRadiusSliderInput(val) {
+      state.searchRadiusKm = Number(val);
+      document.getElementById('radius-display').textContent = `${state.searchRadiusKm} km`;
+      saveState();
+      renderAllViews();
+    }
+
+    function setRadiusPreset(km) {
+      document.getElementById('req-radius').value = km;
+      handleRadiusSliderInput(km);
+      fetchNearbyFacilitiesForCenter(false);
+    }
+
+    function setNetworkFilter(filterKey) {
+      state.networkFilter = filterKey;
+      saveState();
+      renderNearbyNetwork();
+    }
+
+    function renderRbcCompatibilityBar() {
+      const bg = document.getElementById('req-blood-group').value;
+      const compatible = getCompatibleBloodGroups(bg);
+      document.getElementById('rbc-recipient-label').textContent = `For ${bg} Recipient`;
+
+      document.getElementById('rbc-compatibility-pills').innerHTML = BLOOD_GROUPS.map((group) => {
+        const isExact = group === bg;
+        const isCompat = compatible.includes(group);
+        if (isExact) {
+          return `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow-xs">${group} ★</span>`;
+        }
+        if (isCompat) {
+          return `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">${group} ✓</span>`;
+        }
+        return `<span class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-400 line-through">${group}</span>`;
+      }).join('');
+    }
+
+    function getNearestTargetsForSms() {
+      const { lat, lng } = state.center;
+      const bg = document.getElementById('req-blood-group').value;
+      const compatible = getCompatibleBloodGroups(bg);
+
+      const banksWithStock = state.bloodBanks
+        .map((b) => ({
+          ...b,
+          dist: haversineKm(lat, lng, b.lat, b.lng),
+          compatUnits: compatible.reduce((sum, g) => sum + (b.inventory[g] || 0), 0)
+        }))
+        .sort((a, b) => a.dist - b.dist);
+
+      const nearestBank = banksWithStock.find((b) => b.compatUnits > 0) || banksWithStock[0] || null;
+      const nearestHospital = [...state.hospitals]
+        .map((h) => ({ ...h, dist: haversineKm(lat, lng, h.lat, h.lng) }))
+        .sort((a, b) => a.dist - b.dist)[0] || null;
+      const nearestPolice = [...state.policeStations]
+        .map((p) => ({ ...p, dist: haversineKm(lat, lng, p.lat, p.lng) }))
+        .sort((a, b) => a.dist - b.dist)[0] || null;
+
+      return { nearestBank, nearestHospital, nearestPolice };
+    }
+
+    function buildCurrentSmsText() {
+      const patient = document.getElementById('patient-name').value.trim() || 'Accident Victim';
+      const bg = document.getElementById('req-blood-group').value;
+      const units = document.getElementById('req-units').value || '1';
+      const urgency = document.getElementById('req-urgency').value;
+      const contact = document.getElementById('emergency-contact').value.trim() || 'N/A';
+      const { lat, lng, label } = state.center;
+      const { nearestBank, nearestHospital, nearestPolice } = getNearestTargetsForSms();
+      const mapUrl = buildGoogleMapsPinUrl(lat, lng);
+
+      return `[PULSELINK ${urgency.toUpperCase()} SOS] Patient: ${patient} | Need: ${units} unit(s) of ${bg} blood | Locality: ${label} (${lat}, ${lng}) | Map: ${mapUrl} | Contact: ${contact} | Nearest Blood Bank: ${nearestBank ? `${nearestBank.name} (${nearestBank.dist} km)` : 'N/A'} | Hospital: ${nearestHospital ? `${nearestHospital.name} (${nearestHospital.dist} km)` : 'N/A'} | Police: ${nearestPolice ? `${nearestPolice.name} (${nearestPolice.dist} km)` : '100/112'}`;
+    }
+
+    function renderLiveSmsPreview() {
+      const contact = document.getElementById('emergency-contact').value.trim() || 'Emergency Contact';
+      const { nearestBank, nearestHospital, nearestPolice } = getNearestTargetsForSms();
+      const smsText = buildCurrentSmsText();
+      const mapUrl = buildGoogleMapsPinUrl(state.center.lat, state.center.lng);
+
+      document.getElementById('sms-targets-chips').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-red-500/20 text-red-200 border border-red-500/30 font-semibold">Blood Bank: ${escapeHtml(nearestBank ? nearestBank.name : 'Pending')}</span>
+        <span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-200 border border-blue-500/30 font-semibold">Hospital: ${escapeHtml(nearestHospital ? nearestHospital.name : 'Pending')}</span>
+        <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-500/30 font-semibold">Police: ${escapeHtml(nearestPolice ? nearestPolice.name : '100/112')}</span>
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 font-semibold">Contact: ${escapeHtml(contact)}</span>
+      `;
+
+      const escapedSms = escapeHtml(smsText).replace(
+        escapeHtml(mapUrl),
+        `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 underline font-bold">${escapeHtml(mapUrl)}</a>`
+      );
+      document.getElementById('live-sms-body').innerHTML = escapedSms;
+      document.getElementById('btn-open-mobile-sms').href = `sms:?body=${encodeURIComponent(smsText)}`;
+    }
+
+    function copyCurrentSms() {
+      const smsText = buildCurrentSmsText();
+      const temp = document.createElement('textarea');
+      temp.value = smsText;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Emergency SMS Copied', 'Formatted alert with Google Maps link copied to clipboard.', 'success');
+    }
+
+    function handleEmergencySubmit(event) {
+      event.preventDefault();
+      const patientName = document.getElementById('patient-name').value.trim();
+      const bloodGroup = document.getElementById('req-blood-group').value;
+      const unitsNeeded = Math.max(1, parseInt(document.getElementById('req-units').value, 10) || 1);
+      const urgency = document.getElementById('req-urgency').value;
+      const contact = document.getElementById('emergency-contact').value.trim();
+      const radiusKm = state.searchRadiusKm;
+      const compatible = getCompatibleBloodGroups(bloodGroup);
+
+      const pings = [];
+      let skippedCooldown = 0;
+
+      state.donors.forEach((donor) => {
+        if (!compatible.includes(donor.bloodGroup)) return;
+        const dist = haversineKm(state.center.lat, state.center.lng, donor.lat, donor.lng);
+        if (dist > radiusKm) return;
+
+        if (getDonorCooldownInfo(donor).onCooldown) {
+          skippedCooldown++;
+          return;
+        }
+        pings.push({
+          donorId: donor.id,
+          distanceKm: dist,
+          status: 'Pinged',
+          updatedAt: new Date().toISOString()
+        });
+      });
+
+      pings.sort((a, b) => a.distanceKm - b.distanceKm);
+
+      const req = {
+        id: 'req-' + Date.now(),
+        patientName,
+        bloodGroup,
+        unitsNeeded,
+        urgency,
+        contact,
+        radiusKm,
+        origin: { ...state.center },
+        createdAt: new Date().toISOString(),
+        pings
+      };
+
+      state.requests.unshift(req);
+      saveState();
+      renderAllViews();
+
+      const skipNote = skippedCooldown > 0 ? ` (${skippedCooldown} protected on 90-day cooldown)` : '';
+      showToast(
+        `${urgency.toUpperCase()} Alert Dispatched`,
+        `Pinged ${pings.length} compatible donor(s) within ${radiusKm} km for ${bloodGroup}.${skipNote}`,
+        'emergency'
+      );
+    }
+
+    function closeDispatchedAlert(reqId) {
+      state.requests = state.requests.filter((r) => r.id !== reqId);
+      saveState();
+      renderAllViews();
+      showToast('Alert Closed', 'Dispatched emergency request archived.', 'info');
+    }
+
+    function renderDispatchedAlerts() {
+      const list = document.getElementById('dispatched-alerts-list');
+      const badge = document.getElementById('dispatched-count-badge');
+      badge.textContent = `${state.requests.length} Active`;
+
+      if (state.requests.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No active alerts yet. Click <strong>Dispatch Emergency Alert & Ping Donors</strong> above to send live pings to Tab 2.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.requests.map((req) => {
+        const accepted = req.pings.filter((p) => p.status === 'Accepted').length;
+        const completed = req.pings.filter((p) => p.status === 'Completed').length;
+        const pending = req.pings.filter((p) => p.status === 'Pinged').length;
+
+        return `
+          <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/70 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2 py-1 rounded-lg bg-red-600 text-white font-extrabold text-xs shrink-0">${escapeHtml(req.bloodGroup)}</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(req.patientName)}</p>
+                  <p class="text-[11px] text-slate-500">${req.unitsNeeded} unit(s) • ${escapeHtml(req.urgency)} • ${formatTimeAgo(req.createdAt)}</p>
+                </div>
+              </div>
+              <button onclick="closeDispatchedAlert('${req.id}')" class="text-[11px] font-semibold text-slate-400 hover:text-red-600 transition shrink-0">Close</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5 font-bold">
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${pending} Pinged</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${accepted} En Route</span>
+                ${completed > 0 ? `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">${completed} Completed</span>` : ''}
+              </div>
+              <button onclick="switchTab('donor')" class="text-red-600 hover:text-red-700 font-bold">Open Donor Inbox →</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNearbyNetwork() {
+      const { lat, lng } = state.center;
+      const radius = state.searchRadiusKm;
+      const targetBg = document.getElementById('req-blood-group').value;
+      const compatible = getCompatibleBloodGroups(targetBg);
+
+      // Update filter button styles
+      document.querySelectorAll('.network-filter-btn').forEach((btn) => {
+        if (btn.dataset.filter === state.networkFilter) {
+          btn.className = 'network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-slate-900 text-white shadow-xs';
+        } else {
+          btn.className = 'network-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        }
+      });
+
+      // Compute Haversine-sorted datasets
+      const banks = state.bloodBanks
+        .map((b) => {
+          const dist = haversineKm(lat, lng, b.lat, b.lng);
+          const exactUnits = b.inventory[targetBg] || 0;
+          const compatUnits = compatible.reduce((sum, g) => sum + (b.inventory[g] || 0), 0);
+          return { ...b, category: 'banks', dist, exactUnits, compatUnits };
+        })
+        .sort((a, b) => a.dist - b.dist);
+
+      const hospitals = state.hospitals
+        .map((h) => ({ ...h, category: 'hospitals', dist: haversineKm(lat, lng, h.lat, h.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+
+      const police = state.policeStations
+        .map((p) => ({ ...p, category: 'police', dist: haversineKm(lat, lng, p.lat, p.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+
+      const matchingDonors = state.donors
+        .map((d) => {
+          const dist = haversineKm(lat, lng, d.lat, d.lng);
+          const cooldown = getDonorCooldownInfo(d);
+          const isCompat = compatible.includes(d.bloodGroup);
+          return { ...d, category: 'donors', dist, cooldown, isCompat };
+        })
+        .filter((d) => d.isCompat && d.dist <= radius)
+        .sort((a, b) => a.dist - b.dist);
+
+      // Update Top 4 Summary Metric Cards
+      const banksInRadius = banks.filter((b) => b.dist <= radius);
+      const totalCompatUnits = banksInRadius.reduce((sum, b) => sum + b.compatUnits, 0);
+      const eligibleMatchingDonors = matchingDonors.filter((d) => !d.cooldown.onCooldown);
+
+      document.getElementById('metric-compatible-units').textContent = totalCompatUnits;
+      document.getElementById('metric-compatible-sub').textContent = `${targetBg} compatible • ≤${radius} km`;
+      document.getElementById('metric-matching-donors').textContent = eligibleMatchingDonors.length;
+
+      if (hospitals[0]) {
+        document.getElementById('metric-nearest-hospital').textContent = `${hospitals[0].dist} km`;
+        document.getElementById('metric-hospital-eta').textContent = `~${estimateDriveMinutes(hospitals[0].dist)} min drive`;
+      } else {
+        document.getElementById('metric-nearest-hospital').textContent = '--';
+      }
+
+      if (police[0]) {
+        document.getElementById('metric-nearest-police').textContent = `${police[0].dist} km`;
+        document.getElementById('metric-police-eta').textContent = `~${estimateDriveMinutes(police[0].dist)} min drive`;
+      } else {
+        document.getElementById('metric-nearest-police').textContent = '--';
+      }
+
+      // Build unified filtered list sorted by Haversine distance
+      let items = [];
+      if (state.networkFilter === 'all') {
+        items = [
+          ...banks.filter((b) => b.dist <= radius),
+          ...hospitals.filter((h) => h.dist <= radius),
+          ...police.filter((p) => p.dist <= radius),
+          ...matchingDonors
+        ].sort((a, b) => a.dist - b.dist);
+      } else if (state.networkFilter === 'banks') {
+        items = banks;
+      } else if (state.networkFilter === 'hospitals') {
+        items = hospitals;
+      } else if (state.networkFilter === 'police') {
+        items = police;
+      } else if (state.networkFilter === 'donors') {
+        items = matchingDonors;
+      }
+
+      const listEl = document.getElementById('nearby-network-list');
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <p class="text-sm font-bold text-slate-700">No Matching Facilities or Donors Within ${radius} km</p>
+            <p class="text-xs text-slate-500 mt-1">Try expanding the search radius slider on the left or switching filter tabs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map((item) => {
+        const dirUrl = buildGoogleMapsDirectionsUrl(lat, lng, item.lat, item.lng);
+        const etaMin = estimateDriveMinutes(item.dist);
+
+        if (item.category === 'banks') {
+          const totalStock = Object.values(item.inventory).reduce((a, b) => a + b, 0);
+          return `
+            <div class="rounded-xl border border-slate-200 hover:border-red-300 bg-white p-4 transition shadow-2xs">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">Blood Bank</span>
+                    <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getStockBadgeClasses(item.exactUnits)}">
+                      ${targetBg}: ${item.exactUnits} unit(s) (${getStockStatusLabel(item.exactUnits)})
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                      ${item.compatUnits} compatible • ${totalStock} total
+                    </span>
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</h4>
+                  <p class="text-xs text-slate-500">${escapeHtml(item.area)} • ${escapeHtml(item.phone)}</p>
+                </div>
+
+                <div class="sm:text-right shrink-0">
+                  <p class="text-sm font-extrabold text-slate-900">${item.dist} km</p>
+                  <p class="text-[11px] font-medium text-slate-500">~${etaMin} min drive</p>
+                </div>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                  Google Maps Directions ↗
+                </a>
+                <a href="${sanitizeTelHref(item.phone)}" class="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Call
+                </a>
+                <button onclick="switchTab('bank')" class="ml-auto text-xs font-semibold text-slate-500 hover:text-red-600 transition">
+                  Manage Stock →
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (item.category === 'hospitals') {
+          return `
+            <div class="rounded-xl border border-slate-200 hover:border-blue-300 bg-white p-4 transition shadow-2xs">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-extrabold uppercase">24/7 Hospital</span>
+                    ${item.isLiveOsm ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Live OSM</span>` : ''}
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</h4>
+                  <p class="text-xs text-slate-500">${escapeHtml(item.area)} • ${escapeHtml(item.phone)}</p>
+                </div>
+                <div class="sm:text-right shrink-0">
+                  <p class="text-sm font-extrabold text-blue-700">${item.dist} km</p>
+                  <p class="text-[11px] font-medium text-slate-500">~${etaMin} min drive</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                  Google Maps Directions ↗
+                </a>
+                <a href="${sanitizeTelHref(item.phone)}" class="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Call ${escapeHtml(item.phone)}
+                </a>
+              </div>
+            </div>
+          `;
+        }
+
+        if (item.category === 'police') {
+          return `
+            <div class="rounded-xl border border-slate-200 hover:border-indigo-300 bg-white p-4 transition shadow-2xs">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold uppercase">Police Station</span>
+                    ${item.isLiveOsm ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Live OSM</span>` : ''}
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</h4>
+                  <p class="text-xs text-slate-500">${escapeHtml(item.area)} • Helpline: ${escapeHtml(item.phone)}</p>
+                </div>
+                <div class="sm:text-right shrink-0">
+                  <p class="text-sm font-extrabold text-indigo-700">${item.dist} km</p>
+                  <p class="text-[11px] font-medium text-slate-500">~${etaMin} min drive</p>
+                </div>
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                  Google Maps Directions ↗
+                </a>
+                <a href="${sanitizeTelHref(item.phone)}" class="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Call ${escapeHtml(item.phone)}
+                </a>
+              </div>
+            </div>
+          `;
+        }
+
+        // Donor Card
+        const onCooldown = item.cooldown.onCooldown;
+        return `
+          <div class="rounded-xl border ${onCooldown ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200 hover:border-emerald-300 bg-white'} p-4 transition shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${onCooldown ? 'bg-amber-500' : 'bg-emerald-600'} text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                  ${escapeHtml(item.bloodGroup)}
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Matching Donor</span>
+                    ${onCooldown
+                      ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold">90-Day Cooldown (${item.cooldown.daysRemaining}d left)</span>`
+                      : `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">✓ Eligible Now</span>`}
+                  </div>
+                  <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.name)}</h4>
+                  <p class="text-xs text-slate-500">${escapeHtml(item.area)} • ${escapeHtml(item.phone)}</p>
+                </div>
+              </div>
+              <div class="sm:text-right shrink-0">
+                <p class="text-sm font-extrabold text-slate-900">${item.dist} km</p>
+                <p class="text-[11px] font-medium text-slate-500">~${etaMin} min drive</p>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                Google Maps Directions ↗
+              </a>
+              <a href="${sanitizeTelHref(item.phone)}" class="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Call
+              </a>
+              <button onclick="jumpToDonorInbox('${item.id}')" class="ml-auto text-xs font-bold text-slate-600 hover:text-red-600 transition">
+                Open Inbox →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 2: DONOR PING INBOX & REGISTRATION
+    // =========================================================================
+    function jumpToDonorInbox(donorId) {
+      state.selectedDonorId = donorId;
+      saveState();
+      switchTab('donor');
+    }
+
+    function handleDonorSelect(donorId) {
+      state.selectedDonorId = donorId;
+      saveState();
+      renderDonorView();
+    }
+
+    function respondToPing(reqId, donorId, newStatus, openMapsUrl = null) {
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      const ping = req.pings.find((p) => p.donorId === donorId);
+      if (!ping) return;
+
+      ping.status = newStatus;
+      ping.updatedAt = new Date().toISOString();
+
+      const donor = state.donors.find((d) => d.id === donorId);
+
+      if (newStatus === 'Completed' && donor) {
+        donor.lastDonationDate = new Date().toISOString().split('T')[0];
+        donor.totalDonations = (donor.totalDonations || 0) + 1;
+        const cooldown = getDonorCooldownInfo(donor);
+        showToast(
+          'Donation Completed — 90-Day Cooldown Activated',
+          `${donor.name} is now safely paused from future pings until ${cooldown.eligibleDateStr}.`,
+          'success'
+        );
+      } else if (newStatus === 'Accepted') {
+        showToast('Accepted — On My Way!', `${donor ? donor.name : 'Donor'} confirmed arrival for ${req.patientName}.`, 'success');
+        if (openMapsUrl) window.open(openMapsUrl, '_blank', 'noopener,noreferrer');
+      } else if (newStatus === 'Declined') {
+        showToast('Declined / Busy', 'Status updated to busy for this request.', 'info');
+      }
+
+      saveState();
+      renderAllViews();
+    }
+
+    function handleRegisterDonor(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-donor-name').value.trim();
+      const bloodGroup = document.getElementById('new-donor-blood').value;
+      const phone = document.getElementById('new-donor-phone').value.trim();
+      const distKm = Math.max(0.5, parseFloat(document.getElementById('new-donor-distance').value) || 2.5);
+      const area = document.getElementById('new-donor-area').value.trim() || `Near ${state.center.label}`;
+      const bearing = Math.floor(Math.random() * 360);
+      const pos = offsetLatLng(state.center.lat, state.center.lng, distKm, bearing);
+
+      const newDonor = {
+        id: 'dn-custom-' + Date.now(),
+        name,
+        bloodGroup,
+        phone,
+        area,
+        lat: pos.lat,
+        lng: pos.lng,
+        offsetDist: distKm,
+        offsetBearing: bearing,
+        lastDonationDate: null,
+        totalDonations: 0
+      };
+
+      state.donors.unshift(newDonor);
+      state.selectedDonorId = newDonor.id;
+      saveState();
+
+      document.getElementById('register-donor-form').reset();
+      document.getElementById('new-donor-distance').value = '2.5';
+      renderAllViews();
+      showToast('Donor Registered Live!', `${name} (${bloodGroup}) added ${distKm} km from active location.`, 'success');
+    }
+
+    function renderDonorView() {
+      const selector = document.getElementById('donor-selector');
+      if (!state.donors.find((d) => d.id === state.selectedDonorId) && state.donors.length > 0) {
+        state.selectedDonorId = state.donors[0].id;
+      }
+
+      selector.innerHTML = state.donors.map((d) => {
+        const cooldown = getDonorCooldownInfo(d);
+        const pendingCount = state.requests.reduce(
+          (acc, req) => acc + req.pings.filter((p) => p.donorId === d.id && p.status === 'Pinged').length,
+          0
+        );
+        const tag = cooldown.onCooldown
+          ? ` [90-Day Cooldown: ${cooldown.daysRemaining}d left]`
+          : pendingCount > 0
+            ? ` [${pendingCount} Active Ping${pendingCount > 1 ? 's' : ''}]`
+            : ' [Eligible]';
+
+        return `<option value="${d.id}" ${d.id === state.selectedDonorId ? 'selected' : ''}>
+          ${escapeHtml(d.name)} (${d.bloodGroup}) — ${escapeHtml(d.area)}${tag}
+        </option>`;
+      }).join('');
+
+      const donor = state.donors.find((d) => d.id === state.selectedDonorId);
+      if (!donor) return;
+
+      const cooldown = getDonorCooldownInfo(donor);
+      const dist = haversineKm(state.center.lat, state.center.lng, donor.lat, donor.lng);
+      const profileCard = document.getElementById('donor-profile-card');
+
+      profileCard.className = cooldown.onCooldown
+        ? 'rounded-2xl border border-amber-300 bg-amber-50/70 shadow-sm overflow-hidden'
+        : 'rounded-2xl border border-emerald-200 bg-emerald-50/60 shadow-sm overflow-hidden';
+
+      profileCard.innerHTML = `
+        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl ${cooldown.onCooldown ? 'bg-amber-500' : 'bg-emerald-600'} text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0">
+              ${escapeHtml(donor.bloodGroup)}
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">${escapeHtml(donor.name)}</h3>
+              <p class="text-xs text-slate-600">${escapeHtml(donor.area)} (${dist} km away) • ${escapeHtml(donor.phone)} • ${donor.totalDonations || 0} donation(s)</p>
+              <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${cooldown.onCooldown ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'}">
+                ${cooldown.onCooldown
+                  ? `On 90-Day Medical Cooldown — Eligible ${cooldown.eligibleDateStr} (${cooldown.daysRemaining} days left)`
+                  : '✓ Eligible to Donate — Active for Live Emergency Pings'}
+              </div>
+            </div>
+          </div>
+          <a href="${sanitizeTelHref(donor.phone)}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition shrink-0">
+            Call Donor
+          </a>
+        </div>
+      `;
+
+      const donorPings = [];
+      state.requests.forEach((req) => {
+        const ping = req.pings.find((p) => p.donorId === donor.id);
+        if (ping) donorPings.push({ req, ping });
+      });
+
+      document.getElementById('donor-pings-count').textContent = `${donorPings.length} Ping${donorPings.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('donor-pings-list');
+
+      if (donorPings.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <p class="text-sm font-bold text-slate-700">No Active Emergency Pings for ${escapeHtml(donor.name)}</p>
+            <p class="text-xs text-slate-500 mt-1">
+              ${cooldown.onCooldown
+                ? 'This donor is safely protected under the 90-day post-donation recovery rule and excluded from new dispatches.'
+                : 'Go to Tab 1 (Emergency Dispatch & Network) and dispatch a compatible blood alert to test live pings.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = donorPings.map(({ req, ping }) => {
+        const isExact = donor.bloodGroup === req.bloodGroup;
+        const navUrl = buildGoogleMapsDirectionsUrl(donor.lat, donor.lng, req.origin.lat, req.origin.lng);
+        let actionsHtml = '';
+
+        if (ping.status === 'Pinged') {
+          actionsHtml = `
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="respondToPing('${req.id}', '${donor.id}', 'Accepted', '${navUrl}')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                ✓ Accept & On My Way ↗
+              </button>
+              <button onclick="respondToPing('${req.id}', '${donor.id}', 'Declined')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                Decline / Busy
+              </button>
+            </div>
+          `;
+        } else if (ping.status === 'Accepted') {
+          actionsHtml = `
+            <div class="flex flex-col sm:items-end gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">● Accepted — On My Way</span>
+                <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Directions ↗</a>
+              </div>
+              <button onclick="respondToPing('${req.id}', '${donor.id}', 'Completed')" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition">
+                Mark Donation Complete (Starts 90-Day Cooldown)
+              </button>
+            </div>
+          `;
+        } else if (ping.status === 'Completed') {
+          actionsHtml = `<span class="inline-flex items-center px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">✓ Donation Complete — 90-Day Cooldown Active</span>`;
+        } else {
+          actionsHtml = `<span class="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">Declined (Busy)</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl border ${ping.status === 'Pinged' ? 'border-red-200 bg-red-50/30' : 'border-slate-200 bg-white'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-red-600 text-white font-extrabold text-xs">${escapeHtml(req.urgency.toUpperCase())}: ${escapeHtml(req.bloodGroup)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-xs">${ping.distanceKm} km away</span>
+                <span class="text-[11px] font-medium text-slate-500">${isExact ? 'Exact Match' : `Compatible (${donor.bloodGroup} → ${req.bloodGroup})`}</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(req.patientName)}</h4>
+              <p class="text-xs text-slate-500">Units: <strong>${req.unitsNeeded}</strong> • Contact: ${escapeHtml(req.contact)} • ${formatTimeAgo(req.createdAt)}</p>
+            </div>
+            <div>${actionsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB 3: BLOOD BANK INVENTORY DASHBOARD (5 BLOOD BANKS, ALL 8 GROUPS)
+    // =========================================================================
+    function updateBankInventory(bankId, bloodGroup, delta) {
+      const bank = state.bloodBanks.find((b) => b.id === bankId);
+      if (!bank) return;
+      const current = bank.inventory[bloodGroup] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === current) return;
+
+      bank.inventory[bloodGroup] = next;
+      saveState();
+      renderAllViews();
+
+      showToast(
+        'Inventory Synced',
+        `${bank.name}: ${bloodGroup} → ${next} unit(s) (${getStockStatusLabel(next)}).`,
+        next === 0 ? 'warning' : 'success'
+      );
+    }
+
+    function renderBloodBankDashboard() {
+      let totalUnits = 0;
+      let criticalCount = 0;
+      let lowCount = 0;
+
+      state.bloodBanks.forEach((bank) => {
+        BLOOD_GROUPS.forEach((bg) => {
+          const qty = bank.inventory[bg] || 0;
+          totalUnits += qty;
+          if (qty === 0) criticalCount++;
+          else if (qty <= 2) lowCount++;
+        });
+      });
+
+      document.getElementById('bank-kpi-grid').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Connected Blood Banks</p>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">${state.bloodBanks.length}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Total Units Available</p>
+          <p class="text-2xl font-extrabold text-emerald-600 mt-1">${totalUnits}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Low Stock (1–2)</p>
+          <p class="text-2xl font-extrabold text-amber-600 mt-1">${lowCount}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Critical Out (0)</p>
+          <p class="text-2xl font-extrabold text-red-600 mt-1">${criticalCount}</p>
+        </div>
+      `;
+
+      const sortedBanks = [...state.bloodBanks]
+        .map((bank) => ({ ...bank, dist: haversineKm(state.center.lat, state.center.lng, bank.lat, bank.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+
+      document.getElementById('blood-banks-grid').innerHTML = sortedBanks.map((bank) => {
+        const bankTotal = Object.values(bank.inventory).reduce((a, b) => a + b, 0);
+        const dirUrl = buildGoogleMapsDirectionsUrl(state.center.lat, state.center.lng, bank.lat, bank.lng);
+
+        const cellsHtml = BLOOD_GROUPS.map((bg) => {
+          const qty = bank.inventory[bg] || 0;
+          return `
+            <div class="rounded-xl border p-2.5 flex flex-col items-center justify-between gap-2 ${getStockBadgeClasses(qty)}">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-xs font-extrabold">${bg}</span>
+                <span class="text-[10px] font-bold uppercase opacity-80">${getStockStatusLabel(qty)}</span>
+              </div>
+              <div class="flex items-center justify-between w-full gap-1">
+                <button onclick="updateBankInventory('${bank.id}', '${bg}', -1)" aria-label="Decrease ${bg}" class="w-7 h-7 rounded-lg bg-white/85 hover:bg-white text-slate-800 font-bold text-sm shadow-2xs border border-black/10 flex items-center justify-center transition active:scale-95">−</button>
+                <span class="text-lg font-extrabold tabular-nums">${qty}</span>
+                <button onclick="updateBankInventory('${bank.id}', '${bg}', 1)" aria-label="Increase ${bg}" class="w-7 h-7 rounded-lg bg-white/85 hover:bg-white text-slate-800 font-bold text-sm shadow-2xs border border-black/10 flex items-center justify-center transition active:scale-95">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 space-y-2.5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(bank.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(bank.area)} • ${escapeHtml(bank.phone)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-800">${bankTotal} units</span>
+                  <p class="text-[11px] font-bold text-blue-700 mt-1">${bank.dist} km away</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                  Google Maps Directions ↗
+                </a>
+                <a href="${sanitizeTelHref(bank.phone)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  Call Bank
+                </a>
+              </div>
+            </div>
+            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">${cellsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NAVIGATION, RESET MODAL & MASTER RENDER
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      ['emergency', 'donor', 'bank'].forEach((t) => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabBtn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          tabBtn.classList.add('bg-white', 'text-red-600', 'shadow-sm');
+          tabBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+        } else {
+          viewEl.classList.add('hidden');
+          tabBtn.classList.remove('bg-white', 'text-red-600', 'shadow-sm');
+          tabBtn.classList.add('text-slate-600', 'hover:text-slate-900');
+        }
+      });
+
+      renderAllViews();
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('modal-reset-confirm');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('modal-reset-confirm');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function confirmResetAppData() {
+      if (liveTrackWatchId !== null) {
+        navigator.geolocation.clearWatch(liveTrackWatchId);
+        liveTrackWatchId = null;
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      closeResetModal();
+
+      document.getElementById('req-radius').value = state.searchRadiusKm;
+      document.getElementById('radius-display').textContent = `${state.searchRadiusKm} km`;
+      document.getElementById('req-blood-group').value = state.selectedBloodGroup;
+      switchTab('emergency');
+      await detectUniversalLocation(false);
+    }
+
+    function updateHeaderBadges() {
+      const totalPendingPings = state.requests.reduce(
+        (acc, req) => acc + req.pings.filter((p) => p.status === 'Pinged').length,
+        0
+      );
+      document.getElementById('badge-donor-pings').textContent = totalPendingPings;
+    }
+
+    function renderAllViews() {
+      updateHeaderBadges();
+      updateLocationStatusUI();
+      renderRbcCompatibilityBar();
+      renderLiveSmsPreview();
+      renderDispatchedAlerts();
+      renderNearbyNetwork();
+      renderDonorView();
+      renderBloodBankDashboard();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('req-radius').value = state.searchRadiusKm;
+      document.getElementById('radius-display').textContent = `${state.searchRadiusKm} km`;
+      document.getElementById('req-blood-group').value = state.selectedBloodGroup || 'O+';
+      switchTab(state.activeTab || 'emergency');
+      detectUniversalLocation(true);
+    });
+  </script>
+</body>
+</html>
